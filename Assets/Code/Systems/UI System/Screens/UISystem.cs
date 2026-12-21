@@ -112,8 +112,7 @@ public class UISystem : MonoBehaviour
         return null;
     }
 
-    public void Open<T>()
-        where T : UIScreen
+    public void Open<T>() where T : UIScreen
     {
         T screen = GetScreen<T>();
 

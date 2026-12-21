@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="ParameterPreset" id="{d68f7462-dccf-4c30-907b-8e57d4502622}">
+		<property name="name">
+			<value>BoomerangActive</value>
+		</property>
+		<relationship name="folder">
+			<destination>{755b2e81-282f-4033-b17b-b5b14655027e}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{cc9b2689-3803-40c7-9075-cdcf7ee0f574}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{cc9b2689-3803-40c7-9075-cdcf7ee0f574}">
+		<property name="parameterType">
+			<value>2</value>
+		</property>
+		<property name="maximum">
+			<value>3</value>
+		</property>
+		<property name="enumerationLabels">
+			<value>Value A</value>
+			<value>Value B</value>
+			<value>Value C</value>
+		</property>
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+	</object>
+</objects>

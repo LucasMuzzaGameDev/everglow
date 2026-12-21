@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="AudioFile" id="{e5d1932f-37d6-4c5e-8883-f6f6047faa50}">
+		<property name="assetPath">
+			<value>Orb_Pick_Up.wav</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>44.0999985</value>
+		</property>
+		<property name="channelCount">
+			<value>1</value>
+		</property>
+		<property name="length">
+			<value>0.08126984126984127</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{f6c8019c-10e1-4d92-8d0c-1e34ffdb13ac}</destination>
+		</relationship>
+	</object>
+</objects>

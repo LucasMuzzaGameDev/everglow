@@ -3,6 +3,7 @@ using UnityEngine;
 public class FloatingComponent : MonoBehaviour
 {
     [Header("Floating")]
+    [SerializeField] private bool shouldRandomizeTheStartingPos;
     [Tooltip("How far it moves above and below the start position")]
     [SerializeField, Min(0f)] private float amplitude = 0.25f;
 
@@ -28,6 +29,9 @@ public class FloatingComponent : MonoBehaviour
     {
         startPosition = transform.localPosition;
         phase = 0f;
+
+        if (shouldRandomizeTheStartingPos)
+            phase = Random.value;
     }
 
     private void Update()

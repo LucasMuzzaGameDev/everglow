@@ -11,6 +11,7 @@ public class InputSystem : MonoBehaviour
     public Vector2 MoveInput;
 
     public bool IsUsingGamepad => Gamepad.current != null && Gamepad.current.wasUpdatedThisFrame;
+    public bool IsConsoleOpen => isConsoleOpen;
 
     public InputDeviceType CurrentDeviceType { get; private set; }
 

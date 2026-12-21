@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
@@ -9,6 +10,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float movementSpeed;
 
     [Header("Dash")]
+    [SerializeField] private SoundRef dashSound;
     [SerializeField] private float dashForce = 20f;
     [SerializeField] private float dashDuration = 0.2f;
     [SerializeField] private float dashCooldown = 1f;
@@ -100,6 +102,10 @@ public class PlayerController : MonoBehaviour
 
     private void Dash()
     {
+        if (!canDash)
+            return;
+
+
         //Use the last move input instead
         if (moveInput == Vector2.zero)
         {
@@ -108,9 +114,22 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
+
+        dashSound.PlayOneShot(transform.position);
+
         //TODO: add squeeze and strech for dashing and particles
+
 
         dashDirection = moveInput;
         rb.AddForce(dashDirection * dashForce, ForceMode2D.Force);
+
+        canDash = false;
+        StartCoroutine(DashCooldown());
+    }
+
+    private IEnumerator DashCooldown()
+    {
+        yield return new WaitForSeconds(dashCooldown);
+        canDash = true;
     }
 }
