@@ -8,8 +8,7 @@ public class InputSystem : MonoBehaviour
     public static InputSystem Instance { get; private set; }
 
     public Vector2 consoleNagivateInput;
-
-    [SerializeField] public Vector2 MoveInput;
+    public Vector2 MoveInput;
 
     public bool IsUsingGamepad => Gamepad.current != null && Gamepad.current.wasUpdatedThisFrame;
 
@@ -26,6 +25,8 @@ public class InputSystem : MonoBehaviour
     [SerializeField] private bool showDebugLogs = true;
 
     public event Action<InputDeviceType> OnInputDeviceChanged;
+
+    public event Action OnDashPerformed;
 
     // Aiming Actions
     public event Action<Vector2> OnLookPerformed;
@@ -99,6 +100,25 @@ public class InputSystem : MonoBehaviour
         OnUINavigation?.Invoke(direction);
     }
 
+    public void HandleMovement(InputAction.CallbackContext context)
+    {
+        if (context.performed)
+        {
+            MoveInput = context.ReadValue<Vector2>();
+        }
+        else
+        {
+            MoveInput = Vector2.zero;
+        }
+    }
+
+    public void HandleDash(InputAction.CallbackContext context)
+    {
+        if (context.performed)
+        {
+            OnDashPerformed?.Invoke();
+        }
+    }
 
     public void HandleLook(InputAction.CallbackContext context)
     {
