@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="root" picking-mode="Ignore" class="pause-root" style="display: none;">
+        <ui:VisualElement name="header" picking-mode="Ignore" class="pause-header"/>
+        <ui:VisualElement name="main" picking-mode="Ignore" class="pause-main">
+            <ui:VisualElement name="" picking-mode="Ignore" class="menu-panel">
+                <ui:VisualElement name="buttonsContainer" picking-mode="Ignore" class="buttons-container">
+                    <ui:Button name="resumeGameButton" text="RESUME" class="menu-button menu-button--primary"/>
+                    <ui:Button name="optionsButton" text="OPTIONS" class="menu-button"/>
+                    <ui:Button name="returnToLobbyButton" text="RETURN TO LOBBY" class="menu-button"/>
+                    <ui:Button name="mainMenuButton" text="MAIN MENU" class="menu-button menu-button--danger"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="footer" picking-mode="Ignore" class="pause-footer"/>
+    </ui:VisualElement>
+</ui:UXML>

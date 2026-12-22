@@ -1,0 +1,8 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement name="loadingScreenRoot" picking-mode="Ignore" class="loading-screen-root">
+        <ui:VisualElement name="loadingIndicatorRow" picking-mode="Ignore" class="loading-indicator-row">
+            <ui:Label name="loadingLabel" text="Carregando..." picking-mode="Ignore" class="loading-label"/>
+            <ui:VisualElement name="loadingSpinner" picking-mode="Ignore" class="loading-spinner"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
