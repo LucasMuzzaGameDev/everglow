@@ -54,6 +54,7 @@ public abstract class HealthComponent : MonoBehaviour
         Flash();
         HitStop.Instance.Stop(0.05f);
         currentHealth = Mathf.Max(currentHealth - amount, 0f);
+        DamageNumberSystem.Instance.Show(transform.position + Vector3.up * 0.5f, amount);
     }
 
     private void OnValidate()
