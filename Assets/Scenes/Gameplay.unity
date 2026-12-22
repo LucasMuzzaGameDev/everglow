@@ -206,7 +206,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8825759}
   - component: {fileID: 8825758}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Main_Character_Sprite
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -298,7 +298,7 @@ GameObject:
   - component: {fileID: 12471427}
   - component: {fileID: 12471429}
   - component: {fileID: 12471428}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Movement Particle System
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -367,7 +367,7 @@ ParticleSystemRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_MaskInteraction: 0
   m_RenderMode: 0
   m_MeshDistribution: 0
@@ -7341,7 +7341,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 428410797}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Particle Pivot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7373,7 +7373,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 484867880}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Camera_Target
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7668,7 +7668,7 @@ GameObject:
   - component: {fileID: 727228883}
   - component: {fileID: 727228881}
   - component: {fileID: 727228880}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7727,7 +7727,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.049738035, y: -0.17025721}
+  m_Offset: {x: -0.049738035, y: -0.31759304}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -7737,7 +7737,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.44905534, y: 1.4399903}
+  m_Size: {x: 0.44905534, y: 1.1453186}
   m_EdgeRadius: 0
 --- !u!50 &727228881
 Rigidbody2D:
@@ -7778,18 +7778,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 89ee494298cdcc74b8f5625fcc8959be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  canMove: 1
-  movementSpeed: 5
-  dashSound:
-    bank: {fileID: 11400000, guid: c4d81be0b98e41a4e86bfbe644977f6c, type: 2}
-    id: dash
-  dashForce: 3500
-  dashDuration: 0.2
-  dashCooldown: 1
-  canDash: 1
-  particlePivot: {fileID: 428410797}
-  dashParticleSystem: {fileID: 0}
-  movementParticleSystem: {fileID: 12471429}
+  <canMove>k__BackingField: 1
+  <movementSpeed>k__BackingField: 5
+  dashLayerName: PlayerDash
+  <dashSound>k__BackingField:
+    bank: {fileID: 0}
+    id: 
+  <dashForce>k__BackingField: 20
+  <dashDuration>k__BackingField: 0.2
+  <dashCooldown>k__BackingField: 1
+  <canDash>k__BackingField: 1
+  <particlePivot>k__BackingField: {fileID: 428410797}
+  <dashParticleSystem>k__BackingField: {fileID: 0}
+  <movementParticleSystem>k__BackingField: {fileID: 12471429}
+  <boxCollider>k__BackingField: {fileID: 727228880}
 --- !u!114 &727228883
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7869,7 +7871,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineFollow
   TrackerSettings:
     BindingMode: 4
-    PositionDamping: {x: 1, y: 1, z: 1}
+    PositionDamping: {x: 0, y: 0, z: 0}
     AngularDampingMode: 0
     RotationDamping: {x: 1, y: 1, z: 1}
     QuaternionDamping: 1
@@ -8238,8 +8240,8 @@ GameObject:
   - component: {fileID: 1345064098}
   - component: {fileID: 1345064099}
   - component: {fileID: 1345064100}
-  m_Layer: 0
-  m_Name: Thrax
+  m_Layer: 6
+  m_Name: Thrax Enemy
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8426,7 +8428,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1619957577}
   - component: {fileID: 1619957576}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Enemy_01
   m_TagString: Untagged
   m_Icon: {fileID: 0}

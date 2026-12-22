@@ -6,6 +6,8 @@ public abstract class HealthComponent : MonoBehaviour
     public float CurrentHealth => currentHealth;
     public float MaxHealth => maxHealth;
 
+    public bool Invulnerable { get; set; }
+
     [Header("Health")]
     [SerializeField] protected float currentHealth;
     [SerializeField] protected float maxHealth = 100f;
@@ -51,6 +53,8 @@ public abstract class HealthComponent : MonoBehaviour
 
     public virtual void TakeDamage(float amount)
     {
+        if (Invulnerable) return;
+
         Flash();
         HitStop.Instance.Stop(0.05f);
         currentHealth = Mathf.Max(currentHealth - amount, 0f);

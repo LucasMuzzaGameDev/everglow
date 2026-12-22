@@ -2,134 +2,91 @@ using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
-[RequireComponent(typeof(BoxCollider2D))]
+[RequireComponent(typeof(PlayerHealthComponent))]
 public class PlayerController : MonoBehaviour
 {
-    [Header("Movement")]
-    [SerializeField] private bool canMove;
-    [SerializeField] private float movementSpeed;
+    [field: Header("Movement")]
+    [field: SerializeField] public bool canMove { get; private set; } = true;
+    [field: SerializeField] public float movementSpeed { get; private set; } = 5f;
 
-    [Header("Dash")]
-    [SerializeField] private SoundRef dashSound;
-    [SerializeField] private float dashForce = 20f;
-    [SerializeField] private float dashDuration = 0.2f;
-    [SerializeField] private float dashCooldown = 1f;
-    [SerializeField] private bool canDash = true;
+    [field: Header("Dash")]
+    [SerializeField] private string dashLayerName = "PlayerDash";
+    [field: SerializeField] public SoundRef dashSound { get; private set; }
+    [field: SerializeField] public float dashForce { get; private set; } = 20f;
+    [field: SerializeField] public float dashDuration { get; private set; } = 0.2f;
+    [field: SerializeField] public float dashCooldown { get; private set; } = 1f;
+    [field: SerializeField] public bool canDash { get; private set; } = true;
 
-    [SerializeField] private Transform particlePivot;
-    [SerializeField] private ParticleSystem dashParticleSystem;
-    [SerializeField] private ParticleSystem movementParticleSystem;
+    public Vector2 LastMoveDirection { get; private set; } = Vector2.right;
+    public float NextDashTime { get; set; }
+    public bool CanDashNow => Time.time >= NextDashTime;
 
-    private ParticleSystem playerParticleSystem;
-    private SpriteRenderer spriteRenderer;
-    private BoxCollider2D boxCollider;
-    private Rigidbody2D rb;
+
+    [field: SerializeField] public Transform particlePivot { get; private set; }
+    [field: SerializeField] public ParticleSystem dashParticleSystem { get; private set; }
+    [field: SerializeField] public ParticleSystem movementParticleSystem { get; private set; }
+    [field: SerializeField] public BoxCollider2D boxCollider { get; private set; }
+
+    public SpriteRenderer spriteRenderer { get; private set; }
+    public Rigidbody2D rb { get; private set; }
+
+
+    private PlayerFSM playerFSM;
+    private PlayerHealthComponent playerHealthComponent;
+    private Animator animator;
+
 
     private InputSystem inputSystem;
 
-    private Vector2 moveInput;
-    private Vector2 lastMoveInput = Vector2.zero;
+    private int normalLayer;
+    private int dashLayer;
 
-    private Vector2 dashDirection;
+    public void SetDashPhasing(bool on)
+    {
+        gameObject.layer = on ? dashLayer : normalLayer;
+    }
+
+    public void GrantInvulnerability(float seconds) => StartCoroutine(InvulnRoutine(seconds));
 
     private void Awake()
     {
-        spriteRenderer = GetComponentInChildren<SpriteRenderer>();
-        boxCollider = GetComponent<BoxCollider2D>();
+        normalLayer = gameObject.layer;
+        dashLayer = LayerMask.NameToLayer(dashLayerName);
+
         rb = GetComponent<Rigidbody2D>();
-    }
-
-    private void SubscribeToEvents()
-    {
-        if (InputSystem.Instance == null)
-            return;
-
-        inputSystem.OnDashPerformed += Dash;
-    }
-
-    private void UnsubscribeToEvents()
-    {
-        if (InputSystem.Instance == null)
-            return;
-
-        inputSystem.OnDashPerformed -= Dash;
-    }
-
-    private void OnDestroy()
-    {
-        UnsubscribeToEvents();
+        spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        playerHealthComponent = GetComponent<PlayerHealthComponent>();
     }
 
     private void Start()
     {
         inputSystem = InputSystem.Instance;
-        SubscribeToEvents();
+        CreateStates();
     }
 
-    private void FixedUpdate()
+    private void Update()
     {
-        if (inputSystem == null)
-            return;
+        playerFSM?.Update();
 
+        if (inputSystem != null && inputSystem.MoveInput != Vector2.zero)
+            LastMoveDirection = inputSystem.MoveInput.normalized;
+    }
+    private void FixedUpdate() => playerFSM?.FixedUpdate();
 
-        moveInput = inputSystem.MoveInput;
-        Move(moveInput);
+    private void CreateStates()
+    {
+        if (playerFSM == null) playerFSM = new PlayerFSM();
+
+        playerFSM.Add((int)PlayerStatesEnum.IDLE, new PlayerIdleState(playerFSM, this, inputSystem, playerHealthComponent, animator));
+        playerFSM.Add((int)PlayerStatesEnum.MOVING, new PlayerMovingState(playerFSM, this, inputSystem, playerHealthComponent, animator));
+        playerFSM.Add((int)PlayerStatesEnum.DASHING, new PlayerDashState(playerFSM, this, inputSystem, playerHealthComponent, animator));
+        playerFSM.SetCurrentState(playerFSM.GetState((int)PlayerStatesEnum.IDLE));
     }
 
-    private void Move(Vector2 moveInput)
+    private IEnumerator InvulnRoutine(float seconds)
     {
-        if (moveInput == Vector2.zero)
-        {
-            //TODO: stop effects on movement and particles
-            rb.linearVelocity = Vector2.zero;
-
-            if (!movementParticleSystem.isStopped) movementParticleSystem.Stop();
-            return;
-        }
-
-        lastMoveInput = moveInput;
-        if (moveInput.x != 0)
-        {
-            bool facingLeft = moveInput.x < 0;
-            spriteRenderer.flipX = facingLeft;
-            particlePivot.localRotation = Quaternion.Euler(0f, facingLeft ? 0 : 180f, 0f);
-        }
-
-        //TODO: add squeeze and strech for walking and particles
-        if (!movementParticleSystem.isPlaying) movementParticleSystem.Play();
-        rb.linearVelocity = new Vector2(moveInput.x, moveInput.y).normalized * movementSpeed;
-    }
-
-    private void Dash()
-    {
-        if (!canDash)
-            return;
-
-
-        //Use the last move input instead
-        if (moveInput == Vector2.zero)
-        {
-            dashDirection = lastMoveInput;
-            rb.AddForce(dashDirection * dashForce, ForceMode2D.Force);
-            return;
-        }
-
-
-        dashSound.PlayOneShot(transform.position);
-
-        //TODO: add squeeze and strech for dashing and particles
-
-
-        dashDirection = moveInput;
-        rb.AddForce(dashDirection * dashForce, ForceMode2D.Force);
-
-        canDash = false;
-        StartCoroutine(DashCooldown());
-    }
-
-    private IEnumerator DashCooldown()
-    {
-        yield return new WaitForSeconds(dashCooldown);
-        canDash = true;
+        playerHealthComponent.Invulnerable = true;
+        yield return new WaitForSeconds(seconds);
+        playerHealthComponent.Invulnerable = false;
     }
 }
