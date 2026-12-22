@@ -24,7 +24,7 @@
 }
 
 .unity-progress-bar__progress {
-    height: 20px;
+    height: 25px;
     max-height: 30px;
     justify-content: center;
     align-self: center;
@@ -45,7 +45,7 @@
 }
 
 .unity-progress-bar__container {
-    height: 25px;
+    height: 30px;
     max-height: 100px;
     min-height: 0;
 }

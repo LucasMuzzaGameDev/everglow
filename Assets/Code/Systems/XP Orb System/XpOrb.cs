@@ -46,6 +46,8 @@ public class XpOrb : MonoBehaviour
         ApplyTier();
     }
 
+    public void SetCell(Vector3Int cell) => Cell = cell;
+
     private void Update()
     {
         if (player == null) return;
@@ -68,6 +70,12 @@ public class XpOrb : MonoBehaviour
             }
 
             transform.position += (Vector3)(toPlayer.normalized * (magnetSpeed * Time.deltaTime));
+        }
+        else if (magnetized)
+        {
+            // The player moved out of range: become a merge target again
+            magnetized = false;
+            owner.Register(this);
         }
     }
 

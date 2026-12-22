@@ -18,7 +18,15 @@ public class DamageNumberSystem : MonoBehaviour
 
     private void Awake()
     {
-        Instance = this;
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+
+        else
+        {
+            Destroy(gameObject);
+        }
 
         pool = new ObjectPool<DamageNumber>
         (
@@ -27,7 +35,18 @@ public class DamageNumberSystem : MonoBehaviour
             n => n.gameObject.SetActive(false),
             n => Destroy(n.gameObject),
             true, defaultCapacity, maxSize
-            );
+        );
+
+        Prewarm();
+    }
+
+    private void Prewarm()
+    {
+        for (int i = 0; i < defaultCapacity; i++)
+        {
+            DamageNumber number = CreateNumber();
+            pool.Release(number); // goes into the pool and gets deactivated
+        }
     }
 
     public void Show(Vector3 worldPos, float amount, bool crit = false)

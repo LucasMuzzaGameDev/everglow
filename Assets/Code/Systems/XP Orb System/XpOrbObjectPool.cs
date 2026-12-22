@@ -12,7 +12,7 @@ public class XpOrbObjectPool : MonoBehaviour
     [Tooltip("Throw an exception if we try to return an item already in the pool")]
     [SerializeField] private bool collectionCheck = true;
     [SerializeField] private XpOrb xpOrbPrefab;
-    [SerializeField] private int defaultCapacity = 20;
+    [SerializeField] private int defaultCapacity = 30;
     [SerializeField] private int maxSize = 100;
 
     [Header("References")]
@@ -23,6 +23,8 @@ public class XpOrbObjectPool : MonoBehaviour
     [Tooltip("Hard limit of active orbs. Beyond this, new XP is added to the nearest orb")]
     [SerializeField] private int maxActiveOrbs = 400;
     [SerializeField] private float maxOrbValue = 3000f;
+    [Tooltip("Orbs within this distance of each other merge. Should be at least one cell size")]
+    [SerializeField] private float mergeRadius = 1.5f;
 
 
     [Header("Audio")]
@@ -32,25 +34,17 @@ public class XpOrbObjectPool : MonoBehaviour
     private readonly Dictionary<Vector3Int, XpOrb> orbsByCell = new Dictionary<Vector3Int, XpOrb>();
     private readonly HashSet<XpOrb> active = new HashSet<XpOrb>();
 
-    private void Awake()
-    {
-        pool = new ObjectPool<XpOrb>(CreateXpOrb, OnGetFromPool, OnReleaseToPool,
-            OnDestroyPooledObject, collectionCheck, defaultCapacity, maxSize);
-    }
-
     public void Spawn(Vector2 worldPos, float value)
     {
         Vector3Int cell = tilemap.WorldToCell(worldPos);
 
-        // 1. Merge into the idle orb sitting in this cell
-        if (orbsByCell.TryGetValue(cell, out XpOrb target))
+        // 1. Merge into the nearest idle orb within the merge radius
+        XpOrb target = FindMergeTarget(worldPos, cell, null);
+        if (target != null)
         {
             float moved = Mathf.Min(maxOrbValue - target.Value, value);
-            if (moved > 0f)
-            {
-                target.AddValue(moved);
-                value -= moved;
-            }
+            target.AddValue(moved);
+            value -= moved;
 
             if (value <= 0.0001f) return; // fully absorbed, nothing spawned
         }
@@ -73,6 +67,66 @@ public class XpOrbObjectPool : MonoBehaviour
         orbsByCell[cell] = orb; // replaces a full orb, which can't merge anymore anyway
     }
 
+    // Called by an orb that stopped being pulled by the player.
+    // Returns true if the orb was fully absorbed and released
+    public bool Register(XpOrb orb)
+    {
+        Vector2 pos = orb.transform.position;
+        Vector3Int cell = tilemap.WorldToCell(pos);
+
+        XpOrb target = FindMergeTarget(pos, cell, orb);
+        if (target != null)
+        {
+            float moved = Mathf.Min(maxOrbValue - target.Value, orb.Value);
+            target.AddValue(moved);
+            orb.AddValue(-moved);
+
+            if (orb.Value <= 0.0001f)
+            {
+                pool.Release(orb);
+                return true;
+            }
+        }
+
+        orb.SetCell(cell);
+        if (!orbsByCell.ContainsKey(cell))
+            orbsByCell[cell] = orb;
+
+        return false;
+    }
+
+    // Nearest idle orb within the merge radius that still has room
+    private XpOrb FindMergeTarget(Vector2 pos, Vector3Int cell, XpOrb exclude)
+    {
+        float cellSize = Mathf.Min(tilemap.cellSize.x, tilemap.cellSize.y);
+        int range = Mathf.Max(1, Mathf.CeilToInt(mergeRadius / cellSize));
+        float radiusSqr = mergeRadius * mergeRadius;
+
+        XpOrb best = null;
+        float bestDist = float.MaxValue;
+
+        for (int dx = -range; dx <= range; dx++)
+        {
+            for (int dy = -range; dy <= range; dy++)
+            {
+                var neighbor = new Vector3Int(cell.x + dx, cell.y + dy, cell.z);
+
+                if (!orbsByCell.TryGetValue(neighbor, out XpOrb candidate)) continue;
+                if (candidate == exclude) continue;
+                if (candidate.Value >= maxOrbValue) continue; // full, can't take more
+
+                float d = ((Vector2)candidate.transform.position - pos).sqrMagnitude;
+                if (d <= radiusSqr && d < bestDist)
+                {
+                    bestDist = d;
+                    best = candidate;
+                }
+            }
+        }
+
+        return best;
+    }
+
     // Called by the orb when it starts flying toward the player
     public void Unregister(XpOrb orb)
     {
@@ -86,6 +140,23 @@ public class XpOrbObjectPool : MonoBehaviour
         OnXpCollected?.Invoke(orb.Value);
         AudioSystem.Instance.Play(orbPickUpSound);
         pool.Release(orb);
+    }
+
+    private void Awake()
+    {
+        pool = new ObjectPool<XpOrb>(CreateXpOrb, OnGetFromPool, OnReleaseToPool,
+            OnDestroyPooledObject, collectionCheck, defaultCapacity, maxSize);
+
+        Prewarm();
+    }
+
+    private void Prewarm()
+    {
+        for (int i = 0; i < defaultCapacity; i++)
+        {
+            XpOrb xpOrb = CreateXpOrb();
+            pool.Release(xpOrb); // goes into the pool and gets deactivated
+        }
     }
 
     private XpOrb FindNearest(Vector2 pos)

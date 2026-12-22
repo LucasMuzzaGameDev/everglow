@@ -6,9 +6,12 @@ public class GameplayMenuScreen : UIScreen
 {
     [SerializeField] private XpSystem xpSystem;
 
+    private RunTimer runTimer;
+
     private VisualElement headerContainer;
     private VisualElement progressBarContainer;
     private ProgressBar xpProgressBar;
+    private Label timerLabel;
 
     protected override void Awake()
     {
@@ -17,6 +20,7 @@ public class GameplayMenuScreen : UIScreen
         headerContainer = rootVisualElement.Q<VisualElement>();
         progressBarContainer = headerContainer.Q<VisualElement>("progressBarContainer");
         xpProgressBar = progressBarContainer.Q<ProgressBar>("xpProgressBar");
+        timerLabel = headerContainer.Q<Label>("timerLabel");
 
         xpProgressBar.lowValue = 0f;
     }
@@ -25,8 +29,16 @@ public class GameplayMenuScreen : UIScreen
     {
         base.Start();
 
+        runTimer = RunTimer.Instance;
+
         xpSystem.OnXpChanged += UpdateXpBar;
         UpdateXpBar(xpSystem.CurrentXp, xpSystem.XpToNext); // show the starting state
+
+        if (runTimer != null)
+        {
+            runTimer.OnSecondChanged += UpdateTimerLabel;
+            UpdateTimerLabel(0); // show 00:00 before the first tick
+        }
     }
 
     protected override void OnDestroy()
@@ -35,6 +47,9 @@ public class GameplayMenuScreen : UIScreen
 
         if (xpSystem != null)
             xpSystem.OnXpChanged -= UpdateXpBar;
+
+        if (runTimer != null)
+            runTimer.OnSecondChanged -= UpdateTimerLabel;
     }
 
     private void UpdateXpBar(float currentXp, float xpToNext)
@@ -43,5 +58,10 @@ public class GameplayMenuScreen : UIScreen
         xpProgressBar.highValue = xpToNext;
         xpProgressBar.value = currentXp;
         xpProgressBar.title = $"{Mathf.FloorToInt(currentXp)} / {Mathf.FloorToInt(xpToNext)}";
+    }
+
+    private void UpdateTimerLabel(int elapsedSeconds)
+    {
+        timerLabel.text = runTimer.GetFormattedTime();
     }
 }
