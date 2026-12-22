@@ -1,0 +1,10 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/USS/XpBarUSS.uss?fileID=7433441132597879392&amp;guid=7ddae680a7fc5644488896097495a7a6&amp;type=3#XpBarUSS"/>
+    <ui:VisualElement name="root" style="flex-grow: 1;">
+        <ui:VisualElement name="headerContainer" style="flex-grow: 1; flex-shrink: 0; width: 100%; top: 25px;">
+            <ui:VisualElement name="progressBarContainer" style="flex-grow: 1; width: 100%; height: 15%; max-height: 15%;">
+                <ui:ProgressBar value="100" title="100/100" name="xpProgressBar" style="font-size: 15px; -unity-text-align: middle-center; color: rgb(255, 255, 255); -unity-font-definition: resource(&quot;FlatSkin/Font/Roboto-Black&quot;); padding-top: 12px;"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

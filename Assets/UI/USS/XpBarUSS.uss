@@ -1,0 +1,51 @@
+
+
+:root {
+}
+
+.unity-progress-bar__background {
+    max-height: 50px;
+    height: 25px;
+    background-color: rgb(0, 0, 0);
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    border-bottom-right-radius: 5px;
+    border-bottom-left-radius: 5px;
+    border-left-color: rgb(32, 32, 32);
+    border-right-color: rgb(32, 32, 32);
+    border-top-color: rgb(32, 32, 32);
+    border-bottom-color: rgb(32, 32, 32);
+    border-top-width: 2.5px;
+    border-right-width: 2.5px;
+    border-bottom-width: 2.5px;
+    border-left-width: 2.5px;
+    justify-content: flex-start;
+    align-items: center;
+}
+
+.unity-progress-bar__progress {
+    height: 20px;
+    max-height: 30px;
+    justify-content: center;
+    align-self: center;
+    align-items: center;
+    padding-top: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+    margin-top: 0;
+    margin-right: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+    border-top-left-radius: 2.5px;
+    border-top-right-radius: 2.5px;
+    border-bottom-right-radius: 2.5px;
+    border-bottom-left-radius: 2.5px;
+    background-color: rgb(0, 168, 180);
+}
+
+.unity-progress-bar__container {
+    height: 25px;
+    max-height: 100px;
+    min-height: 0;
+}

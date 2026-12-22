@@ -4,7 +4,6 @@ using UnityEngine.UIElements;
 public class CrystalScreen : UIScreen
 {
     private float progressBarHighValue;
-    private float progressBarLowValue;
     private CrystalHealthComponent crystalHealthComponent;
 
     private VisualElement headerContainer;
